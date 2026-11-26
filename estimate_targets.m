@@ -1,0 +1,114 @@
+function [targets, info] = estimate_targets(state)
+% 출력: targets (타깃 x,y 최대 3개), info (각 타깃의 [근거 선 개수, 관측 위치 수])
+
+tol = 0.25;          % 선이 어떤 점을 "지나간다"고 보는 거리 (m)
+minLines = 4;        % 타깃으로 인정할 최소 선 개수
+minCells = 2;        % 서로 다른 관측 위치가 최소 몇 군데여야 하는지
+maxT = 3;            % 찾을 타깃 수
+tolSteps = [1.0, 0.5];
+warning('off', 'MATLAB:rankDeficientMatrix');
+
+rmin = state.rmin; rmax = state.rmax; obs = state.obs;
+targets = zeros(0,2); info = zeros(0,2);
+if size(obs,1) < 2, return; end
+
+% 1) 비슷한 위치/방향에서 반복된 관측은 하나로 줄이기
+key = [round(obs(:,1)/0.25), round(obs(:,2)/0.25), round(obs(:,3)/(3*pi/180))];
+[~, ia] = unique(key, 'rows', 'stable');
+L = obs(ia,:);
+cells    = round(L(:,1:2)/0.5);
+alive    = true(size(L,1), 1);
+allAlive = true(size(obs,1), 1);
+
+for k = 1:maxT
+    % 2) 남은 선들의 교점 후보 중, 점이 많이 몰린 곳 15군데를 뽑기
+    P = pair_intersections(L, alive, rmin, rmax);
+    if isempty(P), break; end
+    cand = top_bins(P, 1.0, 15);
+
+    % 3) 각 후보를 다듬어서, 지나가는 선이 가장 많은 것을 선택
+    bestN = 0; bestP = [];
+    for c = 1:size(cand,1)
+        p = cand(c,:)';
+        for t = [tolSteps, tol]
+            sup = line_support(p, L, alive, t, rmin, rmax);
+            if sum(sup) < 2, break; end
+            p = ls_point(L(sup,:));
+        end
+        sup = line_support(p, L, alive, tol, rmin, rmax);
+        n = sum(sup);
+        if n < minLines || size(unique(cells(sup,:),'rows'),1) < minCells, continue; end
+        % 원본 관측으로 다시 맞춘 좌표도 같은 등록 조건을 충족해야 한다.
+        rawSupport = line_support(p, obs, allAlive, tol, rmin, rmax);
+        refined = ls_point(obs(rawSupport,:));
+        sL = line_support(refined, L, alive, tol, rmin, rmax);
+        finalN = sum(sL);
+        finalCells = size(unique(cells(sL,:),'rows'),1);
+        if finalN < minLines || finalCells < minCells, continue; end
+
+        if finalN > bestN
+            bestN = finalN;
+            bestP = refined;
+            bestCells = finalCells;
+            bestSupport = sL;
+        end
+    end
+    if isempty(bestP), break; end
+
+    targets(end+1,:) = bestP';
+    info(end+1,:) = [bestN, bestCells];
+
+    % 등록된 타깃을 지지한 관측만 다음 추정에서 제외한다.
+    alive = alive & ~bestSupport;
+    allAlive = allAlive & ~line_support(bestP, obs, allAlive, tol, rmin, rmax);
+end
+end
+
+% ---------- 도우미 함수들 ----------
+function P = pair_intersections(L, alive, rmin, rmax)
+P = zeros(0,2);
+idx = find(alive);
+M = numel(idx);
+if M < 2, return; end
+if M > 1500
+    idx = idx(round(linspace(1, M, 1500)));
+    M = 1500;
+end
+[I, J] = find(triu(true(M), 1));
+ii = idx(I); jj = idx(J);
+ox = L(ii,1); oy = L(ii,2); ax = cos(L(ii,3)); ay = sin(L(ii,3));
+px = L(jj,1); py = L(jj,2); bx = cos(L(jj,3)); by = sin(L(jj,3));
+den = ax.*by - ay.*bx;
+dx = px - ox; dy = py - oy;
+ti = (dx.*by - dy.*bx) ./ den;
+tj = (dx.*ay - dy.*ax) ./ den;
+ok = abs(den) > sin(10*pi/180) & hypot(dx,dy) >= 1.0 & ...
+     ti >= rmin & ti <= rmax & tj >= rmin & tj <= rmax;
+P = [ox(ok) + ti(ok).*ax(ok), oy(ok) + ti(ok).*ay(ok)];
+end
+
+function cand = top_bins(P, binSize, K)
+sub = floor(P / binSize);
+sub = sub - min(sub, [], 1) + 1;
+[~, ~, g] = unique(sub, 'rows');
+cnt = accumarray(g, 1);
+sx  = accumarray(g, P(:,1));
+sy  = accumarray(g, P(:,2));
+[~, order] = sort(cnt, 'descend');
+order = order(1:min(K, numel(order)));
+cand = [sx(order)./cnt(order), sy(order)./cnt(order)];
+end
+
+function sup = line_support(c, M, alive, tol, rmin, rmax)
+dx = c(1) - M(:,1);
+dy = c(2) - M(:,2);
+along = dx.*cos(M(:,3)) + dy.*sin(M(:,3));
+perp  = abs(-dx.*sin(M(:,3)) + dy.*cos(M(:,3)));
+sup = alive & perp < tol & along >= rmin & along <= rmax;
+end
+
+function p = ls_point(S)
+nv = [-sin(S(:,3)), cos(S(:,3))];
+b  = sum(nv .* S(:,1:2), 2);
+p  = nv \ b;
+end

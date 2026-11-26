@@ -1,0 +1,25 @@
+function cfg = default_config()
+% 공용 상수/설정
+
+% ---- 실행 ----
+cfg.useOpen   = true;
+cfg.envId     = 1;
+cfg.maxSteps  = inf;
+cfg.mapSize   = 50;        % 맵 크기
+cfg.draw      = true;
+cfg.drawEvery = 5;
+cfg.saveLog   = false;
+
+% ---- 로봇 / 시뮬레이터 사양 ----
+cfg.dt          = 0.1;     % 0.1s 한 번 update_robot 호출
+cfg.wheelRadius = 0.1;
+cfg.wheelDist   = 0.3;
+cfg.robotRadius = 0.2;
+
+% ---- 타겟 ----
+cfg.targetObsRadius = 0.0;
+
+cfg.spinEvery = 8;     % 이만큼(m) 이동할 때마다 제자리 한 바퀴 (끄려면 inf)
+cfg.spinW     = 1.5;   % 제자리 회전 속도 [rad/s]
+end
+
