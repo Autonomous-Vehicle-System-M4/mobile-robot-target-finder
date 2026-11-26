@@ -1,7 +1,12 @@
 function result = run_mission(cfg)
 % 메인 루프
+%   cfg.useReobs = true 이면 미확정 타깃 능동 재관측 사용 (reobserve_step.m)
+%     - 방위선이 거의 평행해 삼각측량이 안 되는 타깃 후보가 있으면 다른 각도의 관측점으로 이동
+%     - 재관측 중에는 frontier 탐색/제자리 한 바퀴보다 우선
+%     - 탐사할 곳이 없어도 재관측할 후보가 남아 있으면 종료하지 않음
 
 if nargin < 1, cfg = default_config(); end
+useReobs = isfield(cfg, 'useReobs') && cfg.useReobs;
 
 % update_robot 전역 변수
 global gRobotRadius gRobotWheelDist gRobotWheelRadius gEnvId;
@@ -33,6 +38,10 @@ confirmed = zeros(0, 2); tgtDone = false;
 spinLeft = 0; distSinceSpin = cfg.spinEvery;      % 시작 직후에도 한 바퀴
 spinSteps = ceil(2*pi / (cfg.spinW * cfg.dt));
 
+% 재관측 상태 (useReobs = false 이면 rctl 은 항상 'idle' 그대로 → 기존 동작과 같음)
+rs = []; planFailed = false;
+rctl = struct('mode', 'idle', 'override', [], 'wheel', [], 'reset_path', false);
+
 L.rawPose = [robot.x robot.y robot.theta];
 L.pose    = [pose.x pose.y pose.theta];
 L.cmd     = zeros(0, 2);
@@ -52,11 +61,28 @@ while k < cfg.maxSteps
     nav.known_obstacles = target_obstacles(tgt, confirmed, cfg.targetObsRadius);
     nav.stop = tgtDone;
 
+    % 1b) [useReobs] 미확정 타깃 재관측: 필요하면 관측점을 goal_override 로 (frontier 보다 우선)
+    if useReobs
+        [rs, rctl] = reobserve_step(rs, pose, tgt, confirmed, nav, navCfg, k, planFailed, tgtDone);
+        nav.goal_override = rctl.override;
+        if rctl.reset_path, nav.path = []; end
+    end
+
     % 2) 경로 계획 및 이동
     [goal_pt, nav] = nav_plan(pose, scan, nav, navCfg);
+    if useReobs
+        planFailed = strcmp(rctl.mode, 'go') && isempty(goal_pt) && ~nav.stop;
+    end
     [wL, wR, dinfo] = nav_drive(pose, scan, goal_pt, navCfg);
-    % 2b) 일정 거리마다 제자리에서 한 바퀴 돌아 카메라로 사방을 본다
-    if spinLeft == 0
+    % 2a) [useReobs] 관측점에 도착했으면 타깃 가능 구간을 훑으며 관측 (한 바퀴 회전은 취소)
+    if ~isempty(rctl.wheel)
+        wL = rctl.wheel(1); wR = rctl.wheel(2);
+        dinfo.mode = 'look';
+        spinLeft = 0;
+        nav.stuck_ref = []; nav.stuck_count = 0;
+    end
+    % 2b) 일정 거리마다 제자리에서 한 바퀴 돌아 카메라로 사방을 본다 (재관측 중엔 안 함)
+    if spinLeft == 0 && strcmp(rctl.mode, 'idle')
         distSinceSpin = distSinceSpin + dinfo.v * cfg.dt;   % 명령 속도로 거리 계산 (위치 노이즈 영향 없음)
         if distSinceSpin >= cfg.spinEvery && ~tgtDone
             spinLeft = spinSteps; distSinceSpin = 0;
@@ -98,7 +124,13 @@ while k < cfg.maxSteps
         draw_scene(fig, cfg, navCfg, k, pose, L, scan, nav, tgt, confirmed, [], trueMap, trueTarget);
     end
     if tgtDone,  stopReason = '타깃 3개 확정'; break; end
-    if nav.done, stopReason = '더 탐사할 곳 없음'; break; end
+    if nav.done
+        % [useReobs] 끝내기 전에 재관측할 후보가 남았는지 한 번 더 확인 (있으면 다음 스텝부터 이동)
+        if useReobs && strcmp(rs.mode, 'idle')
+            rs = reobserve_step(rs, pose, tgt, confirmed, nav, navCfg, k, false, tgtDone, true);
+        end
+        if ~useReobs || strcmp(rs.mode, 'idle'), stopReason = '더 탐사할 곳 없음'; break; end
+    end
     if cfg.draw && ~ishandle(fig), stopReason = '그림 창 닫음'; break; end
 end
 nSteps = k;
@@ -112,6 +144,8 @@ result.time       = nSteps*cfg.dt;
 result.wallTime   = toc(tStart);
 result.targets    = est;
 result.confirmed  = confirmed;
+result.reobs      = zeros(0, 3);     % 재관측 기록 [후보x 후보y 시도횟수] (useReobs 일 때만 채움)
+if useReobs && ~isempty(rs), result.reobs = rs.history; end
 result.err        = [];
 if ~isempty(trueTarget), result.err = match_error(est, trueTarget); end
 
