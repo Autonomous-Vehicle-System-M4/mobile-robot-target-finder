@@ -19,7 +19,7 @@ cfg.robotRadius = 0.2;
 % ---- 타겟 ----
 cfg.targetObsRadius = 0.0;
 
-cfg.spinEvery = 8;     % 이만큼(m) 이동할 때마다 제자리 한 바퀴 (끄려면 inf)
+cfg.spinEvery = 4;     % 이만큼(m) 이동할 때마다 제자리 한 바퀴 (끄려면 inf)
 cfg.spinW     = 1.5;   % 제자리 회전 속도 [rad/s]
 
 % ---- 미확정 타깃 재관측 (reobserve_step.m) ----
