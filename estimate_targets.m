@@ -11,6 +11,10 @@ warning('off', 'MATLAB:rankDeficientMatrix');
 rmin = state.rmin; rmax = state.rmax; obs = state.obs;
 targets = zeros(0,2); info = zeros(0,2);
 if size(obs,1) < 2, return; end
+% 4번째 열 = 선마다 최대 길이 (장애물까지만 그은 선). 없으면 카메라 최대거리
+if size(obs,2) < 4, obs(:,4) = rmax; end
+% 6번째 열 = 선 그룹 (같은 타깃을 연달아 보며 쏜 선들, tracker_update)
+grouped = isfield(state, 'group') && state.group && size(obs,2) >= 6;
 
 % 1) 비슷한 위치/방향에서 반복된 관측은 하나로 줄이기
 key = [round(obs(:,1)/0.25), round(obs(:,2)/0.25), round(obs(:,3)/(3*pi/180))];
@@ -22,7 +26,7 @@ allAlive = true(size(obs,1), 1);
 
 for k = 1:maxT
     % 2) 남은 선들의 교점 후보 중, 점이 많이 몰린 곳 15군데를 뽑기
-    P = pair_intersections(L, alive, rmin, rmax);
+    P = pair_intersections(L, alive, rmin);
     if isempty(P), break; end
     cand = top_bins(P, 1.0, 15);
 
@@ -42,6 +46,12 @@ for k = 1:maxT
         rawSupport = line_support(p, obs, allAlive, tol, rmin, rmax);
         refined = ls_point(obs(rawSupport,:));
         sL = line_support(refined, L, alive, tol, rmin, rmax);
+        goodG = [];
+        if grouped
+            % 그룹 대부분이 이 점을 가리키는 그룹의 선만 근거로 인정
+            % (다른 타깃을 보던 그룹이 우연히 한두 개 지나가는 경우 = 가짜 교점 방지)
+            [sL, goodG] = group_filter(refined, sL, L, obs, allAlive, tol, rmin);
+        end
         finalN = sum(sL);
         finalCells = size(unique(cells(sL,:),'rows'),1);
         if finalN < minLines || finalCells < minCells, continue; end
@@ -51,6 +61,7 @@ for k = 1:maxT
             bestP = refined;
             bestCells = finalCells;
             bestSupport = sL;
+            bestGroups = goodG;
         end
     end
     if isempty(bestP), break; end
@@ -58,14 +69,42 @@ for k = 1:maxT
     targets(end+1,:) = bestP';
     info(end+1,:) = [bestN, bestCells];
 
-    % 등록된 타깃을 지지한 관측만 다음 추정에서 제외한다.
-    alive = alive & ~bestSupport;
-    allAlive = allAlive & ~line_support(bestP, obs, allAlive, tol, rmin, rmax);
+    if grouped
+        % 등록된 타깃에 쓰인 그룹은 선 전체를 다음 추정에서 제외한다.
+        % (tol 밖으로 살짝 벗어난 같은 타깃의 선이 남아서 근처에 중복 타깃을 만드는 것 방지)
+        alive = alive & ~ismember(L(:,6), bestGroups);
+        allAlive = allAlive & ~ismember(obs(:,6), bestGroups);
+    else
+        % 등록된 타깃을 지지한 관측만 다음 추정에서 제외한다.
+        alive = alive & ~bestSupport;
+        allAlive = allAlive & ~line_support(bestP, obs, allAlive, tol, rmin, rmax);
+    end
 end
 end
 
 % ---------- 도우미 함수들 ----------
-function P = pair_intersections(L, alive, rmin, rmax)
+function [sup, goodG] = group_filter(c, sup, L, obs, allAlive, tol, rmin)
+% sup 에 들어 있는 각 그룹에 대해, 그 그룹의 (남은) 선 중 점 c 를 지나는 비율을 계산.
+% 비율이 절반 이상인 그룹만 남긴다. 멀리서 본 선은 방위 오차만큼 더 벗어나므로
+% 이 판정에서는 거리에 비례해 허용 폭을 넓힌다 (2도).
+minFrac = 0.5;
+G = unique(L(sup,6));
+good = false(size(G));
+for i = 1:numel(G)
+    m = allAlive & obs(:,6) == G(i);
+    if ~any(m), continue; end
+    M = obs(m,:);
+    dx = c(1) - M(:,1); dy = c(2) - M(:,2);
+    along = dx.*cos(M(:,3)) + dy.*sin(M(:,3));
+    perp  = abs(-dx.*sin(M(:,3)) + dy.*cos(M(:,3)));
+    hit = along >= rmin & along <= M(:,4) & perp < max(tol, along*tan(2*pi/180));
+    good(i) = mean(hit) >= minFrac;
+end
+goodG = G(good);
+sup = sup & ismember(L(:,6), goodG);
+end
+
+function P = pair_intersections(L, alive, rmin)
 P = zeros(0,2);
 idx = find(alive);
 M = numel(idx);
@@ -83,7 +122,7 @@ dx = px - ox; dy = py - oy;
 ti = (dx.*by - dy.*bx) ./ den;
 tj = (dx.*ay - dy.*ax) ./ den;
 ok = abs(den) > sin(10*pi/180) & hypot(dx,dy) >= 1.0 & ...
-     ti >= rmin & ti <= rmax & tj >= rmin & tj <= rmax;
+     ti >= rmin & ti <= L(ii,4) & tj >= rmin & tj <= L(jj,4);
 P = [ox(ok) + ti(ok).*ax(ok), oy(ok) + ti(ok).*ay(ok)];
 end
 
@@ -99,12 +138,12 @@ order = order(1:min(K, numel(order)));
 cand = [sx(order)./cnt(order), sy(order)./cnt(order)];
 end
 
-function sup = line_support(c, M, alive, tol, rmin, rmax)
+function sup = line_support(c, M, alive, tol, rmin, ~)
 dx = c(1) - M(:,1);
 dy = c(2) - M(:,2);
 along = dx.*cos(M(:,3)) + dy.*sin(M(:,3));
 perp  = abs(-dx.*sin(M(:,3)) + dy.*cos(M(:,3)));
-sup = alive & perp < tol & along >= rmin & along <= rmax;
+sup = alive & perp < tol & along >= rmin & along <= M(:,4);   % 선마다 자기 길이까지만
 end
 
 function p = ls_point(S)

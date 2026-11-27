@@ -24,9 +24,9 @@ end
 % 관측 방향선 (최근 40개)
 if isfield(tgt, 'obs') && ~isempty(tgt.obs)
     O = tgt.obs(max(1, end-40+1):end, :);
-    len = tgt.rmax;
-    X = [O(:,1)'; (O(:,1) + len*cos(O(:,3)))'; nan(1, size(O,1))];
-    Y = [O(:,2)'; (O(:,2) + len*sin(O(:,3)))'; nan(1, size(O,1))];
+    if size(O,2) >= 4, len = O(:,4); else, len = tgt.rmax*ones(size(O,1),1); end
+    X = [O(:,1)'; (O(:,1) + len.*cos(O(:,3)))'; nan(1, size(O,1))];
+    Y = [O(:,2)'; (O(:,2) + len.*sin(O(:,3)))'; nan(1, size(O,1))];
     plot(X(:), Y(:), '-', 'Color', [0.8 0.6 1]);
 end
 
