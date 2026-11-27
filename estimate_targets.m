@@ -11,7 +11,7 @@ warning('off', 'MATLAB:rankDeficientMatrix');
 rmin = state.rmin; rmax = state.rmax; obs = state.obs;
 targets = zeros(0,2); info = zeros(0,2);
 if size(obs,1) < 2, return; end
-% 4번째 열 = 선마다 최대 길이 (장애물까지만 그은 선). 없으면 카메라 최대거리
+% 4번째 열 = 선마다 최대 길이 (장애물까지)
 if size(obs,2) < 4, obs(:,4) = rmax; end
 % 6번째 열 = 선 그룹 (같은 타깃을 연달아 보며 쏜 선들, tracker_update)
 grouped = isfield(state, 'group') && state.group && size(obs,2) >= 6;
@@ -42,7 +42,7 @@ for k = 1:maxT
         sup = line_support(p, L, alive, tol, rmin, rmax);
         n = sum(sup);
         if n < minLines || size(unique(cells(sup,:),'rows'),1) < minCells, continue; end
-        % 원본 관측으로 다시 맞춘 좌표도 같은 등록 조건을 충족해야 한다.
+        % 원본 관측으로 다시 맞춘 좌표도 같은 등록 조건을 충족해야 함
         rawSupport = line_support(p, obs, allAlive, tol, rmin, rmax);
         refined = ls_point(obs(rawSupport,:));
         sL = line_support(refined, L, alive, tol, rmin, rmax);
@@ -70,12 +70,11 @@ for k = 1:maxT
     info(end+1,:) = [bestN, bestCells];
 
     if grouped
-        % 등록된 타깃에 쓰인 그룹은 선 전체를 다음 추정에서 제외한다.
-        % (tol 밖으로 살짝 벗어난 같은 타깃의 선이 남아서 근처에 중복 타깃을 만드는 것 방지)
+        % 등록된 타깃에 쓰인 그룹은 선 전체를 다음 추정에서 제외
         alive = alive & ~ismember(L(:,6), bestGroups);
         allAlive = allAlive & ~ismember(obs(:,6), bestGroups);
     else
-        % 등록된 타깃을 지지한 관측만 다음 추정에서 제외한다.
+        % 등록된 타깃을 지지한 관측만 다음 추정에서 제외
         alive = alive & ~bestSupport;
         allAlive = allAlive & ~line_support(bestP, obs, allAlive, tol, rmin, rmax);
     end
@@ -84,9 +83,6 @@ end
 
 % ---------- 도우미 함수들 ----------
 function [sup, goodG] = group_filter(c, sup, L, obs, allAlive, tol, rmin)
-% sup 에 들어 있는 각 그룹에 대해, 그 그룹의 (남은) 선 중 점 c 를 지나는 비율을 계산.
-% 비율이 절반 이상인 그룹만 남긴다. 멀리서 본 선은 방위 오차만큼 더 벗어나므로
-% 이 판정에서는 거리에 비례해 허용 폭을 넓힌다 (2도).
 minFrac = 0.5;
 G = unique(L(sup,6));
 good = false(size(G));

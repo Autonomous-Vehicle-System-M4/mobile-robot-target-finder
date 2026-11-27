@@ -26,4 +26,3 @@ cfg.spinW     = 1.5;   % 제자리 회전 속도 [rad/s]
 % ---- 미확정 타깃 재관측 (reobserve_step.m) ----
 cfg.useReobs  = false; % true: 방위선이 거의 평행한 후보를 다른 각도에서 다시 관측
 end
-

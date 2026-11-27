@@ -1,11 +1,7 @@
 function state = tracker_update(state, robot, image, scan)
 % 관측 기록: state.obs(end+1,:) = [로봇x 로봇y 타깃방향 선길이 프레임 그룹]
-%   선길이 = 이 방향으로 타깃이 있을 수 있는 최대 거리.
-%     scan 을 주고 state.clip 이 true 이면, 같은 방향 레이저가 장애물에 맞은 거리(+여유)까지만.
-%   그룹 = 같은 타깃을 연달아 보며 쏜 선들의 번호.
-%     타깃은 안 움직이므로, 로봇이 조금 움직이는 동안 같은 타깃의 (맵 기준) 방위는 거의 그대로다.
-%     직전에 본 그룹과 방위가 grpGate 안이면 같은 그룹으로 이어 붙이고, 아니면 새 그룹.
-%     한 프레임 안의 선들은 서로 다른 그룹에만 들어간다 (한 화면에 보인 두 점은 다른 타깃).
+%   선길이 = 이 방향으로 타깃이 있을 수 있는 최대 거리 (state.clip)
+%   그룹 = 같은 타깃을 쏜 선들의 번호 (기준: grpGate)
 if nargin < 4, scan = []; end
 if isempty(robot) || isempty(image), return; end
 state.rmin = image.spec.range_min;
@@ -50,13 +46,12 @@ else
     state.nextGroup = state.nextGroup + 1;
     state.trk(end+1,:) = [gid, b, state.frame, robot.x, robot.y];
 end
-% 오래된 그룹은 목록에서 정리 (기록된 obs 의 그룹 번호는 그대로)
+% 오래된 그룹은 목록에서 정리
 state.trk(state.frame - state.trk(:,3) > state.grpMaxGap, :) = [];
 end
 
 function r = clip_range(scan, relAng, state)
-% 로봇 기준 각도 relAng 주변(±clipWin) 레이저 중 가장 먼 거리를 장애물 거리로 본다.
-% (가장 먼 값을 쓰는 이유: 문틈 가장자리에서 옆 빔이 문틀에 맞아 선이 너무 짧아지는 것 방지)
+% 로봇 기준 각도 relAng 주변(±clipWin) 레이저 중 가장 먼 거리를 장애물 거리로 사용
 r = state.rmax;
 ang = scan.spec.angles(:);
 rng = scan.range(:);
