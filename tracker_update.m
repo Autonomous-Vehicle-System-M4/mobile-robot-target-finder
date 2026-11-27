@@ -27,7 +27,7 @@ end
 end
 
 function [state, gid] = assign_group(state, robot, b, used)
-% 이어 붙일 수 있는 그룹이 딱 하나면 그 그룹, 없거나 둘 이상(애매)이면 새 그룹
+% 이어 붙일 수 있는 그룹이 있으면 방위가 가장 가까운 그룹, 없으면 새 그룹
 T = state.trk;
 ok = false(size(T,1), 1);
 if ~isempty(T)
@@ -37,8 +37,11 @@ if ~isempty(T)
     ok  = dB <= state.grpGate & gap <= state.grpMaxGap & mv <= state.grpMaxMove & ...
           ~ismember(T(:,1), used);
 end
-if sum(ok) == 1
-    i = find(ok);
+if any(ok)
+    % 후보가 여럿이면 방위가 가장 가까운 그룹에 붙임
+    c = find(ok);
+    [~, j] = min(dB(c));
+    i = c(j);
     gid = T(i,1);
     state.trk(i,2:5) = [b, state.frame, robot.x, robot.y];
 else
