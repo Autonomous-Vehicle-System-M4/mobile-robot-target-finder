@@ -18,6 +18,7 @@ cfg.robotRadius = 0.2;
 
 % ---- 타겟 ----
 cfg.targetObsRadius = 0.0;
+cfg.useRayClip      = false; % true: 방위선을 레이저가 장애물에 맞은 곳(+여유)까지만 긋기
 
 cfg.spinEvery = 4;     % 이만큼(m) 이동할 때마다 제자리 한 바퀴 (끄려면 inf)
 cfg.spinW     = 1.5;   % 제자리 회전 속도 [rad/s]
@@ -25,4 +26,3 @@ cfg.spinW     = 1.5;   % 제자리 회전 속도 [rad/s]
 % ---- 미확정 타깃 재관측 (reobserve_step.m) ----
 cfg.useReobs  = false; % true: 방위선이 거의 평행한 후보를 다른 각도에서 다시 관측
 end
-

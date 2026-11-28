@@ -31,8 +31,8 @@ pose = robot;
 
 navCfg = nav_config(cfg.mapSize);
 nav    = nav_init(navCfg);
-tgt    = tracker_init();
-tgt    = tracker_update(tgt, pose, image);
+tgt    = tracker_init(cfg);
+tgt    = tracker_update(tgt, pose, image, scan);
 confirmed = zeros(0, 2); tgtDone = false;
 
 spinLeft = 0; distSinceSpin = cfg.spinEvery;      % 시작 직후에도 한 바퀴
@@ -114,7 +114,7 @@ while k < cfg.maxSteps
     L.minRange(k)    = min(scan.range);
 
     % 6) 타겟 관측 및 확정
-    tgt = tracker_update(tgt, pose, image);
+    tgt = tracker_update(tgt, pose, image, scan);
     if mod(k, 25) == 0
         [tgt, confirmed, tgtDone] = tracker_check(tgt);
     end
