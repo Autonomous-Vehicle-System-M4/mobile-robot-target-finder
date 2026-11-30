@@ -6,7 +6,14 @@ rad = 0.5;    % 같은 자리라고 볼 거리 (m)
 maxT = 3;
 
 if ~isfield(state, 'cand'), state.cand = zeros(0,3); end   % [x y 연속횟수]
-[est, ~] = estimate_targets(state);
+[est, info] = estimate_targets(state);
+% (cfg.useConfirmCheck) 맵 밖이거나 근거 방위선이 거의 평행한(퍼짐 < minSpread) 후보는 이번에 확정 후보에 넣지 않음
+% → 확정되지 않은 평행 다발은 reobserve_step 이 다른 각도에서 다시 관측
+if ~isempty(est) && isfield(state, 'confirmCheck') && state.confirmCheck
+    inMap = est(:,1) >= 0 & est(:,1) <= state.mapSize & est(:,2) >= 0 & est(:,2) <= state.mapSize;
+    wide  = info(:,3) >= state.minSpread;
+    est = est(inMap & wide, :);
+end
 
 seen = false(size(state.cand,1), 1);
 for i = 1:size(est,1)
