@@ -17,4 +17,10 @@ state.nextGroup  = 1;
 state.grpGate    = 3*pi/180;    % 직전 선과 방위 차이가 이 안이면 같은 그룹 [rad]
 state.grpMaxGap  = 50;          % 이 프레임 수(5 s)보다 오래 안 보이면 그룹을 닫음 (제자리 한 바퀴 ≈ 42)
 state.grpMaxMove = 0.5;         % 그사이 로봇이 이만큼(m) 넘게 움직였으면 이어 붙이지 않음
+
+% 확정 전 검사 (cfg.useConfirmCheck): 맵 밖 후보 제외, 거의 평행한 방위선으로 만든 후보 확정 보류 (tracker_check)
+state.confirmCheck = isfield(cfg, 'useConfirmCheck') && cfg.useConfirmCheck; % default=false
+state.minSpread = 25*pi/180;   % 근거 방위선 퍼짐이 이보다 작으면 확정 보류 (reobserve_step 의 평행 다발 기준과 같게)
+state.mapSize = inf;
+if isfield(cfg, 'mapSize'), state.mapSize = cfg.mapSize; end
 end
