@@ -9,6 +9,10 @@ state.rmax = image.spec.range_max;
 state.frame = state.frame + 1;
 
 u = find(image.img > 0);                      % 타깃이 보이는 칸들
+% (cfg.useNegCheck) 몇 프레임마다 '어디를 봤고 무엇이 보였는지' 기록 → tracker_check 의 음성 증거 검사에 사용
+if isfield(state,'negCheck') && state.negCheck && ~isempty(scan) && mod(state.frame, state.visEvery) == 0
+    state = log_view(state, robot, image, scan, u);
+end
 if isempty(u), return; end
 br = [0, find(diff(u) > 1), numel(u)];        % 붙어 있는 칸은 한 타깃으로 묶기
 used = [];                                    % 이번 프레임에 이미 쓴 그룹
@@ -64,4 +68,21 @@ if ~any(near), return; end                    % 레이저가 이 방향을 안 �
 m = max(rng(near));
 if ~isfinite(m) || m >= scan.spec.max_range - 1e-6, return; end   % 아무것도 안 맞음
 r = min(state.rmax, m + state.clipMargin);
+end
+
+function state = log_view(state, robot, image, scan, u)
+% 시야 기록: 로봇 자세, 그 프레임 레이저 거리, 감지된 픽셀 덩어리의 상대 방위(최대 4개)
+state.fov = image.spec.fov;
+if isempty(state.visAng), state.visAng = scan.spec.angles(:)'; end
+det = nan(1, 4);
+if ~isempty(u)
+    br = [0, find(diff(u) > 1), numel(u)];
+    for g = 1:min(numel(br)-1, 4)
+        uc = mean(u(br(g)+1 : br(g+1)));
+        det(g) = -atan((uc - image.spec.cx) / image.spec.f);
+    end
+end
+state.vis(end+1,:) = [robot.x, robot.y, robot.theta];
+state.visScan(end+1,:) = scan.range(:)';
+state.visDet(end+1,:) = det;
 end
