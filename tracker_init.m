@@ -33,8 +33,7 @@ state.visScan = [];            % 그때의 레이저 거리 (행 = 프레임)
 state.visAng = [];             % 레이저 각도 (로봇 기준, 행벡터)
 state.visDet = zeros(0,4);     % 그때 카메라가 본 방향 (로봇 기준 rad, 없으면 NaN, 최대 4개)
 state.fov = pi/2;              % 카메라 시야 (tracker_update 에서 image.spec.fov 로 갱신)
-state.negMinExpect = 10;       % 보였어야 하는 프레임이 이보다 적으면 판단하지 않음
-state.negMaxMiss = 0.5;        % 그중 안 보인 비율이 이보다 크면 가짜로 봄
+state.negMaxMiss = 4;          % 보였어야 할 기록 중 이 횟수 이상 안 보이면 가짜로 보고 확정 보류 (기록 1회 = 5프레임)
 state.negAngTol = 3*pi/180;    % 이 각도 안에 탐지가 있으면 보인 것으로 봄
 state.negEdge = 3*pi/180;      % 시야 가장자리 여유
 end
