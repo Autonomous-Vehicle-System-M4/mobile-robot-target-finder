@@ -1,6 +1,5 @@
 function [state, confirmed, done] = tracker_check(state)
-% 주기적으로(예: 25스텝마다) 부르는 함수
-% 같은 자리에 2번 연속 추정된 타깃만 "확정"으로 인정
+
 S   = 2;      % 연속 몇 번 나오면 확정할지
 rad = 0.5;    % 같은 자리라고 볼 거리 (m)
 maxT = 3;
