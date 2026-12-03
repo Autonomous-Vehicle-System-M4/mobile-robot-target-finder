@@ -1,19 +1,4 @@
 function [goal_pt, state, plan_info] = nav_plan(robot, scan, state, cfg)
-% NAV_PLAN  [B 파트] 어디로 갈지 정하기
-%   [goal_pt, state, plan_info] = nav_plan(robot, scan, state, cfg)
-%
-%   작성자: (이름을 적어 주세요)  - B: 목표 정하기 / 탐색 전략
-%
-%   매 걸음 호출합니다. 하는 일:
-%     1) 레이저로 점유 격자 지도 갱신
-%     2) 아직 안 가본 곳(미탐사 경계, frontier) 중 가장 가까운 곳을 목표로 정하고
-%        BFS(너비 우선 탐색)로 벽을 피해 가는 경로 계산
-%     3) 경로 위에서 로봇보다 cfg.lookahead 만큼 앞에 있는 점을 goal_pt 로 돌려줌
-%
-%   출력
-%     goal_pt   : A 파트에 넘길 가까운 중간 목표 [x y].  [] 이면 멈추라는 뜻
-%     state     : 지도와 경로가 들어 있는 상태 (다음 걸음에 다시 넣어 줌)
-%     plan_info : 그림/디버깅용 (pose, final_goal, replanned)
 
 [pose, ang, rng, max_range] = nav_read_sensors(robot, scan, cfg);
 state.step = state.step + 1;
