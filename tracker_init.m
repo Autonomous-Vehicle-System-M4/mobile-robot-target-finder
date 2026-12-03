@@ -3,13 +3,11 @@ if nargin < 1, cfg = struct(); end
 state.obs  = zeros(0,6);   % 관측 기록 [로봇x 로봇y 타깃방향 선길이 프레임 그룹]
 state.rmin = 0.5;
 state.rmax = 10;
-% 방위선을 레이저가 장애물에 맞은 곳까지만 긋기 (default_config 의 useRayClip)
+
 state.clip       = isfield(cfg, 'useRayClip') && cfg.useRayClip; % default=false
 state.clipWin    = 2*pi/180;   % 각도 범위
 state.clipMargin = 0.5;
 
-% 선 그룹: 같은 타깃을 연달아 보며 쏜 선들을 한 그룹으로 묶음 (cfg.useRayGroup)
-%   타깃이 확정되면 그 타깃에 쓰인 그룹의 선은 전부 다음 추정에서 제외 (estimate_targets)
 state.group      = ~isfield(cfg, 'useRayGroup') || cfg.useRayGroup;
 state.frame      = 0;           % tracker_update 호출 횟수
 state.trk        = zeros(0,5);  % 열린 그룹 [그룹번호 마지막방위 마지막프레임 마지막x 마지막y]
