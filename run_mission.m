@@ -1,9 +1,4 @@
 function result = run_mission(cfg)
-% 메인 루프
-%   cfg.useReobs = true 이면 미확정 타깃 능동 재관측 사용 (reobserve_step.m)
-%     - 방위선이 거의 평행해 삼각측량이 안 되는 타깃 후보가 있으면 다른 각도의 관측점으로 이동
-%     - 재관측 중에는 frontier 탐색/제자리 한 바퀴보다 우선
-%     - 탐사할 곳이 없어도 재관측할 후보가 남아 있으면 종료하지 않음
 
 if nargin < 1, cfg = default_config(); end
 useReobs = isfield(cfg, 'useReobs') && cfg.useReobs;
