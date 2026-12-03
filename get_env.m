@@ -1,9 +1,5 @@
 function [map, target, mapSize] = get_env()
-% update_robot_open 이 읽는 테스트 맵.  run_mission 이 전역변수 gEnvId 로 맵 번호를 고른다.
-%   map    : 장애물 직사각형 [x1 y1 x2 y2] 목록
-%   target : 타깃 3개 [x y]
-%   ※ 시작 위치는 (2, 5), +x 방향으로 고정이라 그 근처는 비워 둘 것.
-%   ※ 맵 추가: case 를 하나 더 만들고 main.m 에서 cfg.envId 만 바꾸면 됨.
+
 global gEnvId;
 id = gEnvId; if isempty(id), id = 0; end
 
