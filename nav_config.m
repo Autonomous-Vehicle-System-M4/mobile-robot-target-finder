@@ -1,10 +1,4 @@
 function cfg = nav_config(mapSize)
-% NAV_CONFIG  로봇 움직이기 파트의 설정값 모음
-%   cfg = nav_config(50)   % 맵 한 변 길이(m)를 넣음. 생략하면 50
-%
-%   작성자: (이름을 적어 주세요)  - B: 목표 정하기 / 탐색 전략
-%
-%   값을 바꿔 가며 튜닝할 때는 이 파일만 고치면 됩니다.
 
 if nargin < 1, mapSize = 50; end
 

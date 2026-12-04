@@ -1,7 +1,5 @@
 function state = tracker_update(state, robot, image, scan)
-% 관측 기록: state.obs(end+1,:) = [로봇x 로봇y 타깃방향 선길이 프레임 그룹]
-%   선길이 = 이 방향으로 타깃이 있을 수 있는 최대 거리 (state.clip)
-%   그룹 = 같은 타깃을 쏜 선들의 번호 (기준: grpGate)
+
 if nargin < 4, scan = []; end
 if isempty(robot) || isempty(image), return; end
 state.rmin = image.spec.range_min;

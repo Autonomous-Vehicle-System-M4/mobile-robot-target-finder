@@ -1,28 +1,4 @@
 function [vL, vR, info] = nav_drive(robot, scan, goal_pt, cfg)
-% NAV_DRIVE  [A 파트] 목표점까지 장애물을 피해 가는 로컬 제어기 (DWA + 막힘 탈출)
-%   [vL, vR, info] = nav_drive(robot, scan, goal_pt, cfg)
-%   → update_robot(vL, vR) 에 그대로 넣으면 됩니다.
-%
-%   작성자: 방가은  - A: 로컬 제어기
-%
-%   입력  goal_pt : B 가 넘겨준 가까운 중간 목표 [x y] (맵 좌표). [] 이면 정지
-%   출력  info    : pose, v, w, d_front (기존과 같음)
-%                   + clearance, mode('dwa'/'follow'/'escape'), n_ok, traj (디버깅/그림용)
-%
-%   방식
-%     1) 레이저가 맞은 점들을 "로봇 기준 좌표"로 바꿈 (robot 위치 노이즈 영향 없음)
-%     2) 후보 (v, w) 여러 개에 대해 앞으로 horizon 초 동안의 궤적(호)을 미리 그려 봄
-%     3) 궤적이 장애물과 min_clear 보다 가까워지면 후보에서 제외 → 충돌 경로 원천 차단
-%     4) [dwa]    남은 후보 중 목표 방향 + 여유 + 속도 + 부드러움 점수가 가장 높은 것
-%     5) [follow] 목표가 장애물 바로 뒤라 block_steps 걸음 동안 제자리에서만 맴돌면,
-%                 follow_steps 걸음 동안 목표는 잠시 무시하고 넓은 쪽으로 장애물을 따라 이동
-%     6) [escape] 안전한 후보가 하나도 없으면 제자리 회전 (원형 로봇이라 회전은 항상 안전)
-%     7) (v, w) → 왼쪽/오른쪽 바퀴 속도 (12_Kinematics 차동구동 식)
-%
-%   설정값: nav_config.m 을 고치지 않아도 아래 drive_params 기본값으로 동작합니다.
-%           바꾸고 싶으면 nav_config.m 에 cfg.drive.horizon = 2.0; 처럼 추가하면 덮어씁니다.
-%   ※ 이전 걸음 정보를 기억(persistent)합니다. 새로 실행할 때는 clear all (또는 clear nav_drive).
-%   ※ 타깃은 레이저에 안 보이므로 이 함수만으로는 타깃을 피하지 못합니다.
 
 persistent prev_w escape_dir block_count follow_left follow_dir
 if isempty(prev_w)

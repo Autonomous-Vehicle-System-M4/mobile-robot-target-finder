@@ -1,10 +1,4 @@
 function draw_nav(fig, state, cfg, traj, goal_pt, map, target)
-% DRAW_NAV  지도, 지나온 길, 계획한 경로, 목표점을 그림
-%   작성자: (이름을 적어 주세요)  - B: 목표 정하기 / 탐색 전략
-%
-%   검정 = 장애물, 흰색 = 빈 공간, 회색 = 미탐사
-%   빨간 테두리 = 정답 맵(get_env), 초록 별 = 정답 타깃 (시험용으로만 표시)
-%   파란 선 = 지나온 길, 하늘색 선 = 계획한 경로, 빨간 점 = A 에 넘긴 중간 목표
 
 figure(fig); clf; hold on; axis equal;
 S = cfg.map_size;

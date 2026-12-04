@@ -1,5 +1,4 @@
 function draw_scene(fig, cfg, navCfg, k, pose, L, scan, nav, tgt, confirmed, est, trueMap, trueTarget)
-% 현재 상태 시각화
 
 if ~ishandle(fig), return; end
 set(0, 'CurrentFigure', fig); clf; hold on; box on;

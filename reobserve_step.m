@@ -1,31 +1,4 @@
 function [rs, ctl] = reobserve_step(rs, pose, tgt, confirmed, nav, navCfg, k, planFailed, tgtDone, force)
-% REOBSERVE_STEP  미확정 타깃 능동 재관측 (막다른 칸 등에서 '봤는데 못 찾음' 해결용)
-%   [rs, ctl] = reobserve_step(rs, pose, tgt, confirmed, nav, navCfg, k, planFailed, tgtDone, force)
-%
-%   문제: 로봇이 타깃 쪽으로 직진하며 관측하면 방위선들이 거의 평행 →
-%         estimate_targets 의 교차각 10도 조건을 통과하는 쌍이 적어 확정 실패.
-%   해결:
-%     1) 확정 타깃으로 설명되지 않는 방위선 묶음(bundle)을 찾고, 방위각 퍼짐이 작으면
-%        (= 삼각측량이 안 되는 기하) 기존 관측과 크게 다른 각도에서 볼 수 있는 지점을 고름
-%     2) 그 지점을 nav.goal_override 로 보내 frontier 탐색보다 우선 처리 (칸을 떠나기 전에 확인)
-%        도착하면 타깃 쪽으로 몸을 돌려 잠시 관측. 같은 묶음은 최대 max_attempts 번만 시도
-%
-%   입력
-%     rs         : 이 함수의 상태. 처음엔 [] 를 넣으면 초기화
-%     pose       : robot 구조체 (x, y, theta)
-%     tgt        : tracker 상태 (obs, rmin, rmax)
-%     confirmed  : 확정된 타깃 [x y; ...]
-%     nav        : nav_plan 상태 (L 점유 격자, done)
-%     navCfg     : nav_config 결과
-%     k          : 현재 스텝 번호
-%     planFailed : 직전 스텝에서 override 목표로 경로를 못 찾았으면 true
-%     tgtDone    : 타깃 3개 확정 여부
-%     force      : true 면 주기와 무관하게 지금 묶음 검사 (탐사 종료 직전 등)
-%   출력
-%     ctl.override   : nav.goal_override 에 넣을 값 ([] 이면 일반 탐색)
-%     ctl.wheel      : [wL wR] 이 비어 있지 않으면 이 바퀴 명령으로 덮어씀 (관측 회전)
-%     ctl.reset_path : true 면 nav.path = [] 로 즉시 재계획
-%     ctl.mode       : 'idle' / 'go' / 'look'
 
 if nargin < 10, force = false; end
 if isempty(rs), rs = init_state(); end
