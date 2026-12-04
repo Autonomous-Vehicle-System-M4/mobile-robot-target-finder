@@ -118,15 +118,37 @@ while k < cfg.maxSteps
     if cfg.draw && mod(k, cfg.drawEvery) == 0
         draw_scene(fig, cfg, navCfg, k, pose, L, scan, nav, tgt, confirmed, [], trueMap, trueTarget);
     end
-    if tgtDone,  stopReason = '타깃 3개 확정'; break; end
-    if nav.done
-        % [useReobs] 끝내기 전에 재관측할 후보가 남았는지 한 번 더 확인 (있으면 다음 스텝부터 이동)
-        if useReobs && strcmp(rs.mode, 'idle')
-            rs = reobserve_step(rs, pose, tgt, confirmed, nav, navCfg, k, false, tgtDone, true);
-        end
-        if ~useReobs || strcmp(rs.mode, 'idle'), stopReason = '더 탐사할 곳 없음'; break; end
+    if tgtDone
+        stopReason = '타깃 3개 확정';
+        break;
     end
-    if cfg.draw && ~ishandle(fig), stopReason = '그림 창 닫음'; break; end
+
+    if nav.done
+        % 탐사할 곳이 없어도 재관측 후보가 있으면 다음 스텝에서 진행
+        if useReobs && strcmp(rs.mode, 'idle')
+            rs = reobserve_step(rs, pose, tgt, confirmed, nav, ...
+                navCfg, k, false, tgtDone, true);
+        end
+
+        % 재관측 없이 종료하는 경우에만 마지막 확정 검사
+        if ~useReobs || strcmp(rs.mode, 'idle')
+            if mod(k, 25) ~= 0
+                [tgt, confirmed, tgtDone] = tracker_check(tgt);
+            end
+
+            if tgtDone
+                stopReason = '타깃 3개 확정';
+            else
+                stopReason = '더 탐사할 곳 없음';
+            end
+            break;
+        end
+    end
+
+    if cfg.draw && ~ishandle(fig)
+        stopReason = '그림 창 닫음';
+        break;
+    end
 end
 nSteps = k;
 
