@@ -9,7 +9,7 @@ tolSteps = [1.0, 0.5];
 warning('off', 'MATLAB:rankDeficientMatrix');
 
 rmin = state.rmin; rmax = state.rmax; obs = state.obs;
-targets = zeros(0,2); info = zeros(0,2);
+targets = zeros(0,2); info = zeros(0,3);
 if size(obs,1) < 2, return; end
 % 4번째 열 = 선마다 최대 길이 (장애물까지)
 if size(obs,2) < 4, obs(:,4) = rmax; end
@@ -67,7 +67,10 @@ for k = 1:maxT
     if isempty(bestP), break; end
 
     targets(end+1,:) = bestP';
-    info(end+1,:) = [bestN, bestCells];
+    a = L(bestSupport, 3);                                   % 근거 방위선들의 방향
+    m = atan2(mean(sin(a)), mean(cos(a)));
+    d = atan2(sin(a - m), cos(a - m));
+    info(end+1,:) = [bestN, bestCells, max(d) - min(d)];     % 3열: 방위선 퍼짐 [rad] (tracker_check 의 useConfirmCheck)
 
     if grouped
         % 등록된 타깃에 쓰인 그룹은 선 전체를 다음 추정에서 제외

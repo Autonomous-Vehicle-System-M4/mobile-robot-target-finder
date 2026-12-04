@@ -19,6 +19,8 @@ cfg.robotRadius = 0.2;
 % ---- 타겟 ----
 cfg.targetObsRadius = 0.0;
 cfg.useRayClip      = false; % true: 방위선을 레이저가 장애물에 맞은 곳(+여유)까지만 긋기
+cfg.useConfirmCheck = false; % true: 맵 밖 후보 제외 + 방위선 퍼짐 25° 미만이면 확정 보류 (tracker_check)
+cfg.useNegCheck     = false; % true: 시야 안에 있었는데 안 보인 후보는 확정 보류 (tracker_check)
 
 cfg.spinEvery = 4;     % 이만큼(m) 이동할 때마다 제자리 한 바퀴 (끄려면 inf)
 cfg.spinW     = 1.5;   % 제자리 회전 속도 [rad/s]
