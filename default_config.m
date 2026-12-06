@@ -1,3 +1,5 @@
+% 공용 설정 파일
+% 수정: Hyunji You, Jeongeun Jung
 function cfg = default_config()
 % 공용 상수/설정
 
