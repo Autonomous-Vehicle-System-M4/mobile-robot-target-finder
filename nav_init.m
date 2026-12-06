@@ -1,3 +1,4 @@
+% 작성: Jeongeun Jung
 function state = nav_init(cfg)
 
 n = ceil(cfg.map_size / cfg.res);
