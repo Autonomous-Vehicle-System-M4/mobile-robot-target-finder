@@ -1,3 +1,4 @@
+% 작성: Taeyoung Kim
 %  main.m -> run_mission 호출
 close all;
 clear all;
