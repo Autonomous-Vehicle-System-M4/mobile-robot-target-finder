@@ -1,3 +1,4 @@
+% 작성: Taeyoung Kim
 function draw_scene(fig, cfg, navCfg, k, pose, L, scan, nav, tgt, confirmed, est, trueMap, trueTarget)
 
 if ~ishandle(fig), return; end
