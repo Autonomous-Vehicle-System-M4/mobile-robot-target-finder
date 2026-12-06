@@ -1,3 +1,5 @@
+% 작성: Taeyoung Kim
+% 수정: Hyowon Lee, Gaeun Bang, Hyunji You
 function result = run_mission(cfg)
 
 if nargin < 1, cfg = default_config(); end
