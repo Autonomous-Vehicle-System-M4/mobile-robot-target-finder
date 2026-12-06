@@ -1,3 +1,4 @@
+% 작성: Jeongeun Jung
 function [goal_pt, state, plan_info] = nav_plan(robot, scan, state, cfg)
 
 [pose, ang, rng, max_range] = nav_read_sensors(robot, scan, cfg);
