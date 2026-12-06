@@ -1,3 +1,4 @@
+% 작성: Jeongeun Jung
 function [pose, ang, rng, max_range] = nav_read_sensors(robot, scan, cfg)
 
 % ---------- 로봇 위치 ----------
