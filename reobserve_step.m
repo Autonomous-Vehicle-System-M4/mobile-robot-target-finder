@@ -1,3 +1,4 @@
+% 작성: Gaeun Bang
 function [rs, ctl] = reobserve_step(rs, pose, tgt, confirmed, nav, navCfg, k, planFailed, tgtDone, force)
 
 if nargin < 10, force = false; end
