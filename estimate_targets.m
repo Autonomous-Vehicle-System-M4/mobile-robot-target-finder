@@ -1,3 +1,5 @@
+% 작성: Hyowon Lee, Hyunji You
+% 수정: Taeyoung Kim, Jeongeun Jung
 function [targets, info] = estimate_targets(state)
 % 출력: targets (타깃 x,y 최대 3개), info (각 타깃의 [근거 선 개수, 관측 위치 수])
 
