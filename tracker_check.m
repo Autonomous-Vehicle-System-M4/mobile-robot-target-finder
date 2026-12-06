@@ -1,3 +1,5 @@
+% 작성: Hyowon Lee, Hyunji You
+% 수정: Jeongeun Jung
 function [state, confirmed, done] = tracker_check(state)
 
 S   = 2;      % 연속 몇 번 나오면 확정할지
