@@ -1,3 +1,5 @@
+% 작성: Hyowon Lee, Hyunji You
+% 수정: Taeyoung Kim, Jeongeun Jung
 function state = tracker_init(cfg) % 그룹화, clip에 필요한 설정을 cfg로 받음
 if nargin < 1, cfg = struct(); end
 state.obs  = zeros(0,6);   % 관측 기록 [로봇x 로봇y 타깃방향 선길이 프레임 그룹]
