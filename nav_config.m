@@ -5,7 +5,7 @@ if nargin < 1, mapSize = 50; end
 
 % ---- 지도(점유 격자) ----
 cfg.map_size   = mapSize;  % 맵 한 변 길이 [m]
-cfg.res        = 0.1;      % 격자 한 칸 크기 [m]. 느리면 0.2로 키우세요
+cfg.res        = 0.1;      % 격자 한 칸 크기 [m]. 
 cfg.l_occ      = 0.9;      % 장애물로 관측될 때 더하는 값
 cfg.l_free     = -0.4;     % 빈 공간으로 관측될 때 더하는 값
 cfg.l_clamp    = 4.0;      % 값의 최대/최소 한계
