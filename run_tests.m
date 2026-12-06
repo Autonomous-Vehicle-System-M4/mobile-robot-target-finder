@@ -1,3 +1,4 @@
+% 수정: Taeyoung Kim
 % run_tests.m  -  get_env.m 에서 맵 4개 뽑고 연속으로 돌려서 결과 표로 비교
 close all; clear all; clc;
 
