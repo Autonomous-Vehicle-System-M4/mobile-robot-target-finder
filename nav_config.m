@@ -1,3 +1,4 @@
+% 작성: Jeongeun Jung
 function cfg = nav_config(mapSize)
 
 if nargin < 1, mapSize = 50; end
