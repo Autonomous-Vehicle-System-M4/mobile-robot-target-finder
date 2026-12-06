@@ -1,3 +1,4 @@
+% 작성: Gaeun Bang
 function [vL, vR, info] = nav_drive(robot, scan, goal_pt, cfg)
 
 persistent prev_w escape_dir block_count follow_left follow_dir
