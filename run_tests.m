@@ -1,5 +1,4 @@
-% 수정: Taeyoung Kim
-% run_tests.m  -  get_env.m 에서 맵 4개 뽑고 연속으로 돌려서 결과 표로 비교
+% 작성: Taeyoung Kim
 close all; clear all; clc;
 
 envList = 0:9;      % 전체 10개
