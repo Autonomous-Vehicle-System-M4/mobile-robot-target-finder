@@ -1,3 +1,5 @@
+% 작성: Hyowon Lee, Hyunji You
+% 수정: Taeyoung Kim, Jeongeun Jung
 function state = tracker_update(state, robot, image, scan)
 
 if nargin < 4, scan = []; end
