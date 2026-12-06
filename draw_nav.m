@@ -1,3 +1,4 @@
+% 작성: Jeongeun Jung
 function draw_nav(fig, state, cfg, traj, goal_pt, map, target)
 
 figure(fig); clf; hold on; axis equal;
