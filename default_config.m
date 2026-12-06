@@ -1,5 +1,5 @@
 % 공용 설정 파일
-% 수정: Hyunji You, Jeongeun Jung
+% 수정: Hyunji You, Jeongeun Jung, Hyowon Lee
 function cfg = default_config()
 % 공용 상수/설정
 
