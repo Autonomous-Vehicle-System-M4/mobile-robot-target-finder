@@ -5,7 +5,7 @@ clc;
 
 cfg = default_config();
 
-cfg.useOpen   = true;   % true : update_robot_open (get_env.m)
+cfg.useOpen   = false;   % true : update_robot_open (get_env.m)
                         % false: update_robot (시연할 때)
 cfg.envId     = 1;      % get_env.m 맵 번호
 cfg.draw      = true;   % 시각화 on/off
